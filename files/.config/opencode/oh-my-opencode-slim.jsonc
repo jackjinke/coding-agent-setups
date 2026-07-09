@@ -19,7 +19,7 @@
         "model": "omniroute/omo/librarian",
         "skills": [
           "*"
-        ],
+	]
       },
       "explorer": {
         "model": "omniroute/omo/explorer",

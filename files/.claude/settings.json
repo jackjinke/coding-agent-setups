@@ -22,7 +22,6 @@
           {
             "async": false,
             "command": "\"$HOME/.local/bin/moshi-hook\" claude-hook",
-            "timeout": 300,
             "type": "command"
           }
         ]
@@ -87,21 +86,21 @@
       {
         "hooks": [
           {
-            "async": true,
-            "command": "\"$HOME/.local/bin/moshi-hook\" claude-hook",
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
             "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
             "timeout": 10,
             "type": "command"
           }
         ],
         "matcher": "*"
+      },
+      {
+        "hooks": [
+          {
+            "async": true,
+            "command": "\"$HOME/.local/bin/moshi-hook\" claude-hook",
+            "type": "command"
+          }
+        ]
       }
     ],
     "Stop": [

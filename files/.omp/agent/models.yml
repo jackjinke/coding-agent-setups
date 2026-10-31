@@ -16,13 +16,8 @@ providers:
     baseUrl: http://proxy.example.invalid:8317/v1
     apiKey: CLIPROXYAPI_API_KEY
     api: openai-responses
-    discovery:
-      type: openai-models-list
     remoteCompaction:
-      # Use Codex V2 headers while retaining CPA's shared /v1 Responses route.
-      api: openai-codex-responses
       v2StreamingEnabled: true
-      v2Endpoint: http://proxy.example.invalid:8317/v1/responses
 
   cliproxyapi:
     baseUrl: http://proxy.example.invalid:8317/v1

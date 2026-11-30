@@ -72,7 +72,6 @@ doubleEscapeAction: tree
 recap:
   enabled: false
 providers:
-  tinyModelDevice: auto
   openaiLiveSteering: true
 retry:
   waitForUsageReset: true
@@ -151,5 +150,3 @@ prewalk:
   into: "@task"
 update:
   auto: true
-title:
-  generator: tiny

@@ -142,7 +142,7 @@ modelPresets:
       advisor: "@slow:medium"
     defaultThinkingLevel: high
 theme:
-  dark: dark-abyss
+  dark: dark-copper
   light: light-one
 display:
   cacheMissMarker: true

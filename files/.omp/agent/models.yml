@@ -19,7 +19,7 @@ providers:
     remoteCompaction:
       v2StreamingEnabled: true
 
-  cliproxyapi:
+  mag:
     baseUrl: http://mag.sorcery.link:8318/v1
     apiKey: MAG_API_KEY
     api: openai-completions

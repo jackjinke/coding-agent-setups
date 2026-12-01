@@ -150,3 +150,11 @@ prewalk:
   into: "@task"
 update:
   auto: true
+enabledModels:
+  - "anthropic/claude-*"
+  - "openai/gpt-*"
+  - "google/gemini-*"
+  - "deepseek/deepseek-*"
+  - "moonshot/kimi-*"
+  - "zai/glm-*"
+  - "mag/*"

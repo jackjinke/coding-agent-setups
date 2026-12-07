@@ -26,7 +26,7 @@ disabledProviders:
   - opencode
   - ollama
 secrets:
-  enabled: true
+  enabled: on
 collab:
   relayUrl: ""
 share:
@@ -68,7 +68,6 @@ todo:
 terminal:
   showProgress: true
   showImages: true
-doubleEscapeAction: tree
 recap:
   enabled: false
 providers:

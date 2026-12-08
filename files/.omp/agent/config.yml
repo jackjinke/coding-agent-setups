@@ -72,6 +72,7 @@ recap:
   enabled: false
 providers:
   openaiLiveSteering: true
+  openaiResponsesWebsockets: true
 retry:
   waitForUsageReset: true
 compaction:

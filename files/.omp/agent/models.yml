@@ -13,9 +13,9 @@ providers:
       enabled: true
 
   openai:
-    baseUrl: http://mag.sorcery.link:8318/v1
+    baseUrl: http://mag.sorcery.link:8318/backend-api/codex
     apiKey: MAG_API_KEY
-    api: openai-responses
+    api: openai-codex-responses
     remoteCompaction:
       v2StreamingEnabled: true
 

@@ -4,10 +4,10 @@ modelRoles:
   writer: google/gemini-4-neon:high
   plan: anthropic/claude-opus-5-5:xhigh
   commit: "@smol"
-  vision: openai/gpt-6-luna:xhigh
-  slow: openai/gpt-6.2-astra:high
+  vision: openai-codex/gpt-6-luna:xhigh
+  slow: openai-codex/gpt-6.2-astra:high
   default: google/gemini-4-neon:high
-  task: openai/gpt-6.2-sol:high
+  task: openai-codex/gpt-6.2-sol:high
   smol: deepseek/deepseek-flash:high
   tiny: local/lfm2.5-350m
   web: web/exa
@@ -72,7 +72,6 @@ recap:
   enabled: false
 providers:
   openaiLiveSteering: true
-  openaiResponsesWebsockets: true
 retry:
   waitForUsageReset: true
 compaction:
@@ -84,16 +83,16 @@ compaction:
   modelThresholds:
     anthropic/claude-opus-5-5: 500000
     anthropic/claude-sonnet-5-5: 500000
-    openai/gpt-6-astra: 500000
-    openai/gpt-6-luna: 500000
+    openai-codex/gpt-6-astra: 500000
+    openai-codex/gpt-6-luna: 500000
     google/gemini-4-argon: 500000
     google/gemini-4-carbon: 500000
     deepseek/deepseek-flash: 500000
-    openai/gpt-6.1-sol: 500000
-    openai/gpt-6.1-terra: 500000
+    openai-codex/gpt-6.1-sol: 500000
+    openai-codex/gpt-6.1-terra: 500000
     google/gemini-4-neon: 500000
-    openai/gpt-6.2-astra: 500000
-    openai/gpt-6.2-sol: 500000
+    openai-codex/gpt-6.2-astra: 500000
+    openai-codex/gpt-6.2-sol: 500000
   idleEnabled: true
 defaultThinkingLevel: high
 modelPresets:
@@ -113,17 +112,17 @@ modelPresets:
       tiny: local/lfm2.5-230m
   gpt:
     modelRoles:
-      designer: openai/gpt-6-astra:auto
-      writer: openai/gpt-6.1-terra:high
+      designer: openai-codex/gpt-6-astra:auto
+      writer: openai-codex/gpt-6.1-terra:high
       plan: "@slow"
       commit: "@smol"
-      vision: openai/gpt-6-luna:max
+      vision: openai-codex/gpt-6-luna:max
       advisor: "@slow:medium"
       reviewer: "@slow"
-      slow: openai/gpt-6-astra:xhigh
-      default: openai/gpt-6-astra
-      task: openai/gpt-6.1-sol:auto
-      smol: openai/gpt-6-luna:xhigh
+      slow: openai-codex/gpt-6-astra:xhigh
+      default: openai-codex/gpt-6-astra
+      task: openai-codex/gpt-6.1-sol:auto
+      smol: openai-codex/gpt-6-luna:xhigh
       tiny: local/lfm2.5-230m
   combo:
     modelRoles:
@@ -131,10 +130,10 @@ modelPresets:
       writer: google/gemini-4-neon:high
       plan: anthropic/claude-opus-5-5:xhigh
       commit: "@smol"
-      vision: openai/gpt-6-luna:xhigh
-      slow: openai/gpt-6.2-astra:high
+      vision: openai-codex/gpt-6-luna:xhigh
+      slow: openai-codex/gpt-6.2-astra:high
       default: google/gemini-4-neon:high
-      task: openai/gpt-6.2-sol:high
+      task: openai-codex/gpt-6.2-sol:high
       smol: deepseek/deepseek-flash:high
       tiny: local/lfm2.5-230m
       web: web/exa
@@ -152,7 +151,7 @@ update:
   auto: true
 enabledModels:
   - "anthropic/claude-*"
-  - "openai/gpt-*"
+  - "openai-codex/gpt-*"
   - "google/gemini-*"
   - "deepseek/deepseek-*"
   - "moonshot/kimi-*"

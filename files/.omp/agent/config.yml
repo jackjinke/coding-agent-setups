@@ -5,9 +5,9 @@ modelRoles:
   plan: anthropic/claude-opus-5-5:xhigh
   commit: "@smol"
   vision: openai-codex/gpt-6-luna:xhigh
-  slow: openai-codex/gpt-6.2-astra:high
+  slow: openai-codex/gpt-6.3-astra:xhigh
   default: google/gemini-4-neon:high
-  task: openai-codex/gpt-6.2-sol:high
+  task: openai-codex/gpt-6.3-astra:medium
   smol: deepseek/deepseek-flash:high
   tiny: local/lfm2.5-350m
   web: web/exa
@@ -91,9 +91,11 @@ compaction:
     openai-codex/gpt-6.1-sol: 500000
     openai-codex/gpt-6.1-terra: 500000
     google/gemini-4-neon: 500000
-    openai-codex/gpt-6.2-astra: 500000
     openai-codex/gpt-6.2-sol: 500000
+    openai-codex/gpt-6.3-astra: 500000
   idleEnabled: true
+  idleMethodOrder:
+    - shake
 defaultThinkingLevel: high
 modelPresets:
   claude:
@@ -131,11 +133,11 @@ modelPresets:
       plan: anthropic/claude-opus-5-5:xhigh
       commit: "@smol"
       vision: openai-codex/gpt-6-luna:xhigh
-      slow: openai-codex/gpt-6.2-astra:high
+      slow: openai-codex/gpt-6.3-astra:xhigh
       default: google/gemini-4-neon:high
-      task: openai-codex/gpt-6.2-sol:high
+      task: openai-codex/gpt-6.3-astra:medium
       smol: deepseek/deepseek-flash:high
-      tiny: local/lfm2.5-230m
+      tiny: local/lfm2.5-350m
       web: web/exa
       advisor: "@slow:medium"
     defaultThinkingLevel: high
@@ -144,7 +146,6 @@ theme:
   light: light-one
 display:
   cacheMissMarker: true
-  collapseCompacted: false
 prewalk:
   into: "@task"
 update:

@@ -158,3 +158,6 @@ enabledModels:
   - "moonshot/kimi-*"
   - "zai/glm-*"
   - "mag/*"
+title:
+  generator: tiny
+  refreshAfterPrompts: 10

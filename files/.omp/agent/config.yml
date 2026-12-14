@@ -51,7 +51,7 @@ dev:
   autoqa: false
   autoqaPush:
     endpoint: ""
-hideThinkingBlock: true
+hideThinkingBlock: false
 steeringMode: all
 interruptMode: wait
 error:

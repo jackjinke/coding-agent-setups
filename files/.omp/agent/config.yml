@@ -9,7 +9,7 @@ modelRoles:
   default: google/gemini-4-neon:high
   task: openai-codex/gpt-6.3-astra:medium
   smol: deepseek/deepseek-flash:high
-  tiny: local/lfm2.5-350m
+  tiny: local/lfm2.5-230m
   web: web/exa
   advisor: "@slow:medium"
 task:
@@ -159,5 +159,5 @@ enabledModels:
   - "zai/glm-*"
   - "mag/*"
 title:
-  generator: tiny
   refreshAfterPrompts: 10
+extendedContext: true

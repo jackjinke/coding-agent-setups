@@ -7,7 +7,7 @@ modelRoles:
   vision: openai-codex/gpt-6-luna:xhigh
   slow: openai-codex/gpt-6.3-astra:xhigh
   default: google/gemini-4-neon:high
-  task: openai-codex/gpt-6.3-astra:medium
+  task: openai-codex/gpt-6.2-sol:high
   smol: deepseek/deepseek-flash:high
   tiny: local/lfm2.5-230m
   web: web/exa
@@ -135,9 +135,9 @@ modelPresets:
       vision: openai-codex/gpt-6-luna:xhigh
       slow: openai-codex/gpt-6.3-astra:xhigh
       default: google/gemini-4-neon:high
-      task: openai-codex/gpt-6.3-astra:medium
+      task: openai-codex/gpt-6.2-sol:high
       smol: deepseek/deepseek-flash:high
-      tiny: local/lfm2.5-350m
+      tiny: local/lfm2.5-230m
       web: web/exa
       advisor: "@slow:medium"
     defaultThinkingLevel: high

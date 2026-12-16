@@ -61,6 +61,7 @@ github:
 textVerbosity: low
 composer:
   shape: claude
+  tokenRate: true
 generate_image:
   enabled: true
 todo:

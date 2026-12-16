@@ -124,6 +124,10 @@ folders_for_version() {
   local folders=()
   local i
 
+  if [[ -f "$backup_dir/$version/files.tar.gz" ]]; then
+    printf 'selected files'
+    return 0
+  fi
   while IFS= read -r root; do
     archive="$(archive_for "$root" "$version")"
     if [[ -f "$archive" ]]; then
@@ -185,7 +189,6 @@ restore_folder() {
   local root="$1"
   local version="$2"
   local archive
-  local entry
 
   archive="$(archive_for "$root" "$version")"
   [[ -f "$archive" ]] || return 0
@@ -196,10 +199,6 @@ restore_folder() {
   fi
 
   mkdir -p "$root"
-  for entry in "$root"/.[!.]* "$root"/..?* "$root"/*; do
-    [[ -e "$entry" || -L "$entry" ]] || continue
-    rm -rf "$entry"
-  done
   tar -xzf "$archive" -C "$root"
   echo "Restored $(display_path "$root")"
 }
@@ -231,7 +230,7 @@ restore_backups() {
   selected="$(choose_restore_version "$versions_file" "$version_count")"
   echo "Selected: $selected"
   echo "Folders: $(folders_for_version "$selected")"
-  read -r -p "Restore this version? Current files in those folders will be replaced. [y/N]: " answer
+  read -r -p "Restore this version? Matching files will be overwritten. [y/N]: " answer
   case "$(lower "$answer")" in
     y|yes) ;;
     *)
@@ -242,6 +241,11 @@ restore_backups() {
   esac
   rm -f "$versions_file"
 
+  if [[ -f "$backup_dir/$selected/files.tar.gz" ]]; then
+    tar -xzf "$backup_dir/$selected/files.tar.gz" -C "$home_dir"
+    echo "Restored selected files."
+    return 0
+  fi
   while IFS= read -r root; do
     restore_folder "$root" "$selected"
   done < <(backup_roots)

@@ -89,8 +89,13 @@ bash ~/.coding-agent-setups/source/scripts/coding-agent-setups.sh sync
 - `coding-agent-setups sync` and `coding-agent-setups publish` fetch
   `origin/main` and hard-reset the source checkout before running, so commands
   use the latest tracked scripts.
-- `sync` backs up folders it may touch under
-  `~/.coding-agent-setups/backups/` and keeps the latest three backups.
+- Before syncing, `sync` saves existing targets (including managed skills on
+  full sync) and common config files under `~/.agents`, `~/.pi/agent` and
+  `~/.omp/agent`. This includes YAML, JSON, CFG, TOML, Markdown and `.env`
+  files, but not `~/.local/bin`, caches or session data. Keep these archives
+  private. The latest three backups stay in `~/.coding-agent-setups/backups/`.
+- `restore` overwrites archived paths only. It does not remove newly created
+  files or clear directories, including when restoring older backups.
 - `publish` runs the secret check, lists changed files, and can commit/push.
 - API keys stay in local env files. Tracked config should reference env vars.
 

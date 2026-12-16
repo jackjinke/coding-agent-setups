@@ -281,100 +281,6 @@ rsync_excludes=(
   "--exclude=*.lock"
 )
 
-backup_excludes=(
-  "--exclude=.coding-agent-setups-backups"
-  "--exclude=.coding-agent-setups-backups/*"
-  "--exclude=.git"
-  "--exclude=.git/*"
-  "--exclude=.bun"
-  "--exclude=.bun/*"
-  "--exclude=*/.bun"
-  "--exclude=*/.bun/*"
-  "--exclude=.npm"
-  "--exclude=.npm/*"
-  "--exclude=*/.npm"
-  "--exclude=*/.npm/*"
-  "--exclude=.pnpm-store"
-  "--exclude=.pnpm-store/*"
-  "--exclude=*/.pnpm-store"
-  "--exclude=*/.pnpm-store/*"
-  "--exclude=.yarn/cache"
-  "--exclude=.yarn/cache/*"
-  "--exclude=*/.yarn/cache"
-  "--exclude=*/.yarn/cache/*"
-  "--exclude=node_modules"
-  "--exclude=node_modules/*"
-  "--exclude=*/node_modules"
-  "--exclude=*/node_modules/*"
-  "--exclude=.venv"
-  "--exclude=.venv/*"
-  "--exclude=*/.venv"
-  "--exclude=*/.venv/*"
-  "--exclude=venv"
-  "--exclude=venv/*"
-  "--exclude=*/venv"
-  "--exclude=*/venv/*"
-  "--exclude=__pycache__"
-  "--exclude=__pycache__/*"
-  "--exclude=*/__pycache__"
-  "--exclude=*/__pycache__/*"
-  "--exclude=*.pyc"
-  "--exclude=.cache"
-  "--exclude=.cache/*"
-  "--exclude=*/.cache"
-  "--exclude=*/.cache/*"
-  "--exclude=.tmp"
-  "--exclude=.tmp/*"
-  "--exclude=*/.tmp"
-  "--exclude=*/.tmp/*"
-  "--exclude=tmp"
-  "--exclude=tmp/*"
-  "--exclude=*/tmp"
-  "--exclude=*/tmp/*"
-  "--exclude=cache"
-  "--exclude=cache/*"
-  "--exclude=*/cache"
-  "--exclude=*/cache/*"
-  "--exclude=logs"
-  "--exclude=logs/*"
-  "--exclude=*/logs"
-  "--exclude=*/logs/*"
-  "--exclude=packages"
-  "--exclude=packages/*"
-  "--exclude=*/packages"
-  "--exclude=*/packages/*"
-  "--exclude=shell_snapshots"
-  "--exclude=shell_snapshots/*"
-  "--exclude=*/shell_snapshots"
-  "--exclude=*/shell_snapshots/*"
-  "--exclude=history.jsonl"
-  "--exclude=*/history.jsonl"
-  "--exclude=sessions"
-  "--exclude=sessions/*"
-  "--exclude=*/sessions"
-  "--exclude=*/sessions/*"
-  "--exclude=projects"
-  "--exclude=projects/*"
-  "--exclude=*/projects"
-  "--exclude=*/projects/*"
-  "--exclude=telemetry"
-  "--exclude=telemetry/*"
-  "--exclude=*/telemetry"
-  "--exclude=*/telemetry/*"
-  "--exclude=file-history"
-  "--exclude=file-history/*"
-  "--exclude=*/file-history"
-  "--exclude=*/file-history/*"
-  "--exclude=goals"
-  "--exclude=goals/*"
-  "--exclude=*/goals"
-  "--exclude=*/goals/*"
-  "--exclude=*.sqlite"
-  "--exclude=*.sqlite-*"
-  "--exclude=*.db"
-  "--exclude=*.db-*"
-)
-
 read_flag() {
   local key="$1"
   if [[ -f "$flag_file" ]]; then
@@ -491,16 +397,6 @@ cleanup_public_tree() {
 backup_keep_count=3
 backup_dir="$setup_dir/backups"
 
-sync_backup_roots() {
-  if shell_commands_enabled; then
-    printf '%s\n' "$home_dir/.local/bin"
-  fi
-  printf '%s\n' \
-    "$home_dir/.agents" \
-    "$home_dir/.pi/agent" \
-    "$home_dir/.omp/agent"
-}
-
 prune_folder_backups() {
   local count=0
   local backup_path
@@ -522,40 +418,71 @@ prune_folder_backups() {
   )
 }
 
-backup_name_for_root() {
-  local root="$1"
-  printf '%s' "$root" | sed 's#^/##; s#[^A-Za-z0-9._-]#_#g'
-}
-
-create_folder_backup() {
-  local root="$1"
-  local backup_id="$2"
-  local backup_set_dir="$backup_dir/$backup_id"
-  local archive="$backup_set_dir/$(backup_name_for_root "$root").tar.gz"
-
-  mkdir -p "$root"
-  mkdir -p "$backup_set_dir"
-  tar -czf "$archive" "${backup_excludes[@]}" -C "$root" .
-  echo "Backed up $root -> $archive"
-}
-
-create_sync_backups() {
-  local root
-  local backup_id
-  local has_roots=0
-
-  backup_id="${CODING_AGENT_SETUPS_BACKUP_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
-  while IFS= read -r root; do
-    if [[ "$has_roots" == "0" ]]; then
-      echo "Creating sync backups: $backup_id"
-      has_roots=1
-    fi
-    create_folder_backup "$root" "$backup_id"
-  done < <(sync_backup_roots)
-  if [[ "$has_roots" == "1" ]]; then
-    prune_folder_backups
+backup_paths() {
+  local rel manifest root
+  local roots=() targets=() manifests=("$retired_targets_file")
+  if [[ "$config_only" != 1 && "${CODING_AGENT_SETUPS_SKIP_MANAGED_SOURCES:-0}" != 1 ]]; then
+    manifests+=("$managed_targets_file" "$managed_sources_file")
   fi
+  for manifest in "${manifests[@]}"; do
+    [[ -f "$manifest" ]] || continue
+    while IFS=$'\t' read -r rel _; do
+      [[ -z "$rel" || "$rel" == \#* ]] || targets+=("$rel")
+    done < "$manifest"
+  done
+  if (( ${#generic_paths[@]} )); then
+    targets+=("${generic_paths[@]}")
+  fi
+  for rel in "${omp_paths[@]}"; do
+    [[ ! -e "$files_dir/$rel" ]] || targets+=("$rel")
+  done
+
+  # Explicit targets include whole skills, even files with no config suffix.
+  local skip=(-name .git)
+  if (( ${#targets[@]} )); then
+    for rel in "${targets[@]}"; do
+      case "$rel" in .local/bin|.local/bin/*) continue ;; esac
+      [[ -e "$rel" || -L "$rel" ]] || continue
+      printf '%s\0' "$rel"
+      skip+=(-o -path "$rel")
+    done
+  fi
+  for root in .agents .pi/agent .omp/agent; do
+    [[ ! -d "$root" ]] || roots+=("$root")
+  done
+  (( ${#roots[@]} )) || return 0
+  find -H "${roots[@]}" \
+    \( "${skip[@]}" -o -type d \( \
+      -name node_modules -o -name .venv -o -name venv -o -name __pycache__ \
+      -o -name .bun -o -name .npm -o -name .pnpm-store -o -name .yarn \
+      -o -name cache -o -name .cache -o -name tmp -o -name .tmp -o -name logs \
+      -o -name sessions -o -name terminal-sessions -o -name projects -o -name packages \
+      -o -name telemetry -o -name file-history -o -name shell_snapshots -o -name goals \
+      -o -name ghidra-projects -o -name blobs -o -name predict \) \) -prune -o \
+    \( -type f -o -type l \) ! -name history.jsonl \( \
+      -iname '*.yaml' -o -iname '*.yml' -o -iname '*.json' -o -iname '*.jsonl' \
+      -o -iname '*.jsonc' -o -iname '*.json5' -o -iname '*.toml' -o -iname '*.ini' \
+      -o -iname '*.cfg' -o -iname '*.conf' -o -iname '*.config' -o -iname '*.xml' \
+      -o -iname '*.properties' -o -iname '*.plist' -o -iname '*.rc' -o -name '.*rc' \
+      -o -name '.env' -o -name '.env.*' -o -iname '*.env' -o -iname '*.md' \
+    \) -print0
 }
+
+create_sync_backups() (
+  local backup_id stage
+  backup_id="${CODING_AGENT_SETUPS_BACKUP_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
+  umask 077
+  mkdir -p "$backup_dir"
+  stage="$(mktemp -d "$backup_dir/.pending.XXXXXX")"
+  trap 'rm -rf "$stage"' EXIT
+  (cd "$home_dir" && backup_paths) > "$stage/paths"
+  [[ -s "$stage/paths" ]] || return 0
+  tar -czf "$stage/files.tar.gz" -C "$home_dir" --null -T "$stage/paths"
+  mkdir -p "$backup_dir/$backup_id"
+  mv "$stage/files.tar.gz" "$backup_dir/$backup_id/files.tar.gz"
+  echo "Created sync backup: $backup_id"
+  prune_folder_backups
+)
 
 csv_contains() {
   local csv="$1"
@@ -904,6 +831,7 @@ sync_to_home() {
     require_sha1
   fi
 
+  refresh_omp_paths "$files_dir" "$home_dir"
   create_sync_backups
   if [[ "$config_only" != "1" ]]; then
     if shell_commands_enabled; then
@@ -912,7 +840,6 @@ sync_to_home() {
     install_managed_skills
     install_managed_sources
   fi
-  refresh_omp_paths "$files_dir" "$home_dir"
   if [[ "${#generic_paths[@]}" -gt 0 ]]; then
     copy_group "Generic / shared" "$files_dir" "$home_dir" 0 "${generic_paths[@]}"
   fi

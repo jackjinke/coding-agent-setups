@@ -37,7 +37,7 @@ coding-agent-setups
 
 ## Use
 
-Sync skills and OMP configuration to this machine:
+Sync skills, OMP configuration and the CLIProxyAPI provider plugin to this machine:
 
 ```bash
 coding-agent-setups sync
@@ -48,6 +48,17 @@ Sync only checked-in config files, skipping dependency and upstream installers:
 ```bash
 coding-agent-setups sync --config-only # or -c
 ```
+
+When `omp` is on `PATH`, a full sync installs
+[`omp-cliproxyapi-provider`](https://github.com/jackjinke/omp-cliproxyapi-provider)
+from GitHub. Later syncs run `omp plugin upgrade omp-cliproxyapi-provider`,
+preserving its enabled state. If OMP is missing, install it and rerun `sync`.
+`--config-only` and `CODING_AGENT_SETUPS_SKIP_MANAGED_SOURCES=1` skip plugin changes.
+
+Set `CLIPROXYAPI_API_KEY` in `~/.omp/agent/.env` and, for gateways other than
+`http://127.0.0.1:8317`, set `CLIPROXYAPI_BASE_URL` to the gateway root.
+Restart OMP after setup. Avoid overlapping provider entries in `models.yml`.
+Sync and publish leave `.env`, `models.yml` and `cliproxyapi.yml` local to the machine.
 
 Generic / shared installs reusable skills into `~/.agents/skills`; compatible
 harnesses discover them there. If the Impeccable installer fails, sync warns and

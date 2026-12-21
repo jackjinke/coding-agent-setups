@@ -5,7 +5,7 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/sync.sh [sync|publish] [--yes] [-c|--config-only]
 
-  sync               Copy setup files and install skills from this repo into $HOME.
+  sync               Apply setup files, skills and the OMP provider plugin.
   publish            Refresh repo files from $HOME.
   --yes              Skip confirmation prompts.
   -c, --config-only  Sync checked-in config files only; skip installers/dependencies.
@@ -230,6 +230,10 @@ discover_omp_config_paths() {
     return 0
   fi
   while IFS= read -r -d '' path; do
+    # Local gateway endpoints and model overrides never belong in the public tree.
+    case "$path" in
+      "$config_dir/models.yml"|"$config_dir/cliproxyapi.yml") continue ;;
+    esac
     append_omp_path "${path#"$root/"}"
   done < <(
     find "$config_dir" \
@@ -670,6 +674,32 @@ install_managed_skills() {
   flush_npx_skills
 }
 
+sync_omp_provider() (
+  local name=omp-cliproxyapi-provider
+  local action
+
+  if [[ "${CODING_AGENT_SETUPS_SKIP_MANAGED_SOURCES:-0}" == 1 ]]; then
+    return 0
+  fi
+  if ! command -v omp >/dev/null 2>&1; then
+    echo "OMP not found; skipping $name. Install OMP and run sync again." >&2
+    return 0
+  fi
+
+  # Use the user plugin registry, not overrides from the invoking project.
+  cd "$home_dir"
+  action="$(omp plugin list --json | node -e '
+    const { npm } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    console.log(npm.some(p => p.name === process.argv[1]) ? "upgrade" : "install");
+  ' "$name")"
+  if [[ "$action" == upgrade ]]; then
+    # Upgrade honors the recorded Git source, enabled state and feature selection.
+    omp plugin upgrade "$name"
+  else
+    omp plugin install "github:jackjinke/$name"
+  fi
+)
+
 install_managed_sources() {
   local target_rel repo ref source_path patch_rel build_cmd
   local cache_dir source_dir target
@@ -837,6 +867,7 @@ sync_to_home() {
     if shell_commands_enabled; then
       install_coding_agent_shell_commands "$repo_root"
     fi
+    sync_omp_provider
     install_managed_skills
     install_managed_sources
   fi

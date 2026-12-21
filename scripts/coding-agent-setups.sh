@@ -17,7 +17,7 @@ Usage: scripts/coding-agent-setups.sh <command> [args]
 Commands:
   setup             Run interactive first-time setup.
   sync [-c|--config-only]
-                    Apply setup files and skills to this machine.
+                    Apply setup files, skills and the OMP provider plugin.
   publish           Refresh this repo from this machine.
   restore           Restore a previous sync backup.
 

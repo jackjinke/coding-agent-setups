@@ -62,6 +62,7 @@ textVerbosity: low
 composer:
   shape: claude
   tokenRate: true
+  predictionTimeoutMs: 30000
 generate_image:
   enabled: true
 todo:
@@ -147,18 +148,21 @@ theme:
   light: light-one
 display:
   cacheMissMarker: true
+  collapseCompacted: false
 prewalk:
   into: "@task"
 update:
   auto: true
 enabledModels:
-  - "anthropic/claude-*"
-  - "openai-codex/gpt-*"
-  - "google/gemini-*"
-  - "deepseek/deepseek-*"
-  - "moonshot/kimi-*"
-  - "zai/glm-*"
-  - "mag/*"
+  - "anthropic/*"
+  - "openai-codex/*"
+  - "google/*"
+  - "deepseek/*"
+  - "moonshot/*"
+  - "zai/*"
+  - "xai/*"
+  - "mistral/*"
+  - "cliproxyapi/*"
 title:
   refreshAfterPrompts: 10
 extendedContext: true

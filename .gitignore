@@ -19,6 +19,14 @@ venv/
 !.env.example
 auth.json
 .credentials.json
+credentials.json
+privacy.deny
+*.local.*
+files/.omp/agent/models.y*ml
+files/.omp/agent/cliproxyapi.y*ml
+files/.omp/agent/secrets.*
+files/.omp/agent/predict/
+terminal-sessions/
 history.jsonl
 sessions/
 projects/

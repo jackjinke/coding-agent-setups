@@ -209,6 +209,9 @@ EOF
 }
 
 migrate_legacy_state
+if [[ -e "$repo_root/.git" ]]; then
+  "$repo_root/scripts/install-hooks.sh"
+fi
 
 detected_shell="$(detect_active_shell)"
 install_shell_commands="$(prompt_yes_no "Make coding-agent-setups available in your ${detected_shell:-current} shell?" "$(existing_yes_no INSTALL_SHELL_COMMANDS y)")"

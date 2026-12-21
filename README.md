@@ -107,11 +107,27 @@ bash ~/.coding-agent-setups/source/scripts/coding-agent-setups.sh sync
   private. The latest three backups stay in `~/.coding-agent-setups/backups/`.
 - `restore` overwrites archived paths only. It does not remove newly created
   files or clear directories, including when restoring older backups.
-- `publish` runs the secret check, lists changed files, and can commit/push.
+- `publish` refreshes only tracked OMP files, checks the working tree and lists
+  changes before offering to commit and push. To share a new config, review it
+  and add it explicitly in a development checkout.
 - API keys stay in local env files. Tracked config should reference env vars.
 
-Before pushing manually:
+## Privacy checks
 
-```bash
-bash scripts/check-public-safe.sh
-```
+Setup, full sync and publish enable the repository's Git hooks (Python 3 required).
+For a manual clone, run `bash scripts/install-hooks.sh` once. Existing custom hooks
+are not replaced. The pre-commit hook checks the Git index, not unstaged edits.
+The commit-msg hook checks the message. Use `bash scripts/check-public-safe.sh`
+to check tracked and non-ignored files before staging.
+
+The checks flag credentials, absolute user directories, private network addresses,
+local-only files and unapproved endpoints. Use environment variables for endpoints
+or reserved example domains in documentation. Review new public hosts before
+adding them to `PUBLIC_HOSTS` in `scripts/check-public-safe.py`.
+
+Keep additional private host names or identifiers in `~/.coding-agent-setups/privacy.deny`
+(or `$CODING_AGENT_SETUPS_HOME/privacy.deny`), one literal per line. Matching ignores
+case. Blank lines and lines starting with `#` are ignored. Never commit this file.
+Diagnostics report the location and type of issue, not the matching line.
+These are local checks, not server enforcement: a clone without installed hooks
+or a commit made with `--no-verify` can bypass them.

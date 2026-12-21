@@ -1,57 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo_root"
-
-make_temp_file() {
-  local tmp_base="${TMPDIR:-/tmp}"
-  mktemp "$tmp_base/coding-agent-setups.XXXXXX"
-}
-
-scan_output="$(make_temp_file)"
-scan_raw="$(make_temp_file)"
-trap 'rm -f "$scan_output" "$scan_raw"' EXIT
-
-run_grep_scan() {
-  local status=0
-
-  grep "$@" >"$scan_raw" || status=$?
-  case "$status" in
-    0|1) return "$status" ;;
-    *)
-      echo "Secret scanner failed (grep exited $status); aborting." >&2
-      exit "$status"
-      ;;
-  esac
-}
-
-if run_grep_scan -rIinE \
-  '(sk-[A-Za-z0-9_-]{20,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9_]{20,}|BEGIN [A-Z ]*PRIVATE KEY)' \
-  --exclude-dir=.git \
-  --exclude='check-public-safe.sh' \
-  .; then
-  while IFS= read -r match; do
-    printf '%s\n' "$match" >>"$scan_output"
-  done <"$scan_raw"
-fi
-
-if run_grep_scan -rIinoE \
-  '(refresh[_-]?token|access[_-]?token|client[_-]?secret|api[_-]?key)["'\'']?[[:space:]]*[:=][[:space:]]*["'\'']?([A-Za-z0-9._~+/=-]{20,}|process\.env\.[A-Za-z_][A-Za-z0-9_]*|\{env:[A-Za-z_][A-Za-z0-9_]*\}|\$\{[A-Za-z_][A-Za-z0-9_]*\})["'\'']?' \
-  --exclude-dir=.git \
-  --exclude='check-public-safe.sh' \
-  .; then
-  while IFS= read -r match; do
-    printf '%s\n' "$match" >>"$scan_output"
-  done <"$scan_raw"
-fi
-
-if [[ -s "$scan_output" ]]; then
-  echo "Secret-looking content found:" >&2
-  while IFS= read -r match; do
-    printf '%s\n' "$match" >&2
-  done <"$scan_output"
-  exit 1
-fi
-
-echo "Secret check passed."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+exec python3 -I -B scripts/check-public-safe.py "$@"

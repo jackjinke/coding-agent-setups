@@ -232,26 +232,35 @@ discover_omp_config_paths() {
   while IFS= read -r -d '' path; do
     # Local gateway endpoints and model overrides never belong in the public tree.
     case "$path" in
-      "$config_dir/models.yml"|"$config_dir/cliproxyapi.yml") continue ;;
+      "$config_dir"/models.y*ml|"$config_dir"/cliproxyapi.y*ml|*.local.*|*/credentials.json|*/secrets.*) continue ;;
     esac
     append_omp_path "${path#"$root/"}"
   done < <(
     find "$config_dir" \
-      \( -type d \( -name sessions -o -name terminal-sessions -o -name cache -o -path "$config_dir/predict" \) -prune \) -o \
+      \( -type d \( -name sessions -o -name terminal-sessions -o -name cache -o -name logs -o -name projects -o -name telemetry -o -name file-history -o -name 'state-*' -o -path "$config_dir/predict" \) -prune \) -o \
       \( -type f \( -name '*.md' -o -name '*.json' -o -name '*.jsonl' -o -name '*.yaml' -o -name '*.yml' \) \
         ! -name auth.json ! -name .credentials.json ! -name history.jsonl -print0 \)
   )
 }
 
 refresh_omp_paths() {
-  local src_root="$1"
-  local dst_root="$2"
-
+  local rel
   omp_paths=()
-  discover_omp_config_paths "$src_root"
-  discover_omp_config_paths "$dst_root"
-  # Discovery skips code; repo-owned extensions are listed explicitly.
+  # Only the public tree defines shared paths. Never inventory HOME for publication.
+  discover_omp_config_paths "$files_dir"
   append_omp_path ".omp/agent/extensions/impeccable.ts"
+  if [[ "$mode" == publish ]]; then
+    local candidates=("${omp_paths[@]}")
+    omp_paths=()
+    for rel in "${candidates[@]}"; do
+      git -C "$repo_root" ls-files --error-unmatch -- "files/$rel" >/dev/null 2>&1 || continue
+      if [[ -L "$home_dir/$rel" || -d "$home_dir/$rel" ]]; then
+        echo "Refusing to publish a symlink or directory in place of a config file." >&2
+        exit 1
+      fi
+      omp_paths+=("$rel")
+    done
+  fi
 }
 
 rsync_excludes=(
@@ -370,9 +379,9 @@ confirm_publish() {
     return 0
   fi
   echo "Publish action"
-  echo "Direction: $home_dir -> repo files"
+  echo "Direction: home directory -> repo files"
   echo "Stale files may be deleted inside $files_dir."
-  echo "Secret check runs after copying."
+  echo "Privacy checks run after copying."
   echo "Changed files are listed before the commit/push prompt."
   read -r -p "Proceed? [y/N]: " answer
   case "$(lower "$answer")" in
@@ -820,7 +829,7 @@ prompt_commit_and_push() {
       ;;
   esac
 
-  git -C "$repo_root" add -A
+  git -C "$repo_root" add -u -- files
   if git -C "$repo_root" diff --cached --quiet; then
     echo "No staged changes to commit."
     return 0
@@ -831,7 +840,7 @@ prompt_commit_and_push() {
 }
 
 finish_publish_review() {
-  echo "Running secret check."
+  echo "Running privacy checks."
   "$repo_root/scripts/check-public-safe.sh"
   if show_changed_files; then
     prompt_commit_and_push
@@ -839,7 +848,7 @@ finish_publish_review() {
 }
 
 publish_from_home() {
-  refresh_omp_paths "$home_dir" "$files_dir"
+  refresh_omp_paths
   mkdir -p "$files_dir"
   if [[ "${#generic_paths[@]}" -gt 0 ]]; then
     copy_group "Generic / shared" "$home_dir" "$files_dir" 1 "${generic_paths[@]}"
@@ -849,7 +858,7 @@ publish_from_home() {
   fi
   prune_non_vendored_targets_from_repo
   cleanup_public_tree
-  echo "Refreshed repo files from $home_dir"
+  echo "Refreshed repo files from the home directory."
   finish_publish_review
 }
 
@@ -861,7 +870,7 @@ sync_to_home() {
     require_sha1
   fi
 
-  refresh_omp_paths "$files_dir" "$home_dir"
+  refresh_omp_paths
   create_sync_backups
   if [[ "$config_only" != "1" ]]; then
     if shell_commands_enabled; then
@@ -883,6 +892,9 @@ sync_to_home() {
 
 migrate_legacy_state
 require_setup_flags
+if [[ "$config_only" == 0 && -e "$repo_root/.git" ]]; then
+  "$repo_root/scripts/install-hooks.sh"
+fi
 if [[ "$mode" == "publish" ]]; then
   confirm_publish
 fi

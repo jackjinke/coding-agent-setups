@@ -131,7 +131,7 @@ modelPresets:
       tiny: local/lfm2.5-230m
   combo:
     modelRoles:
-      designer: anthropic/4router/claude-opus-5-6:xhigh
+      designer: anthropic/claude-opus-5-6:xhigh
       writer: google/gemini-4-neon:high
       plan: google/gemini-4-carbon:high
       commit: "@smol"

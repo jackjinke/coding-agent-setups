@@ -1,6 +1,6 @@
 setupVersion: 3
 modelRoles:
-  designer: anthropic/4router/claude-opus-5-6:xhigh
+  designer: anthropic/claude-opus-5-6:xhigh
   writer: google/gemini-4-neon:high
   plan: google/gemini-4-carbon:high
   commit: "@smol"
@@ -95,41 +95,15 @@ compaction:
     google/gemini-4-neon: 500000
     openai-codex/gpt-6.2-sol: 500000
     openai-codex/gpt-6.3-astra: 500000
-    anthropic/4router/claude-opus-5-6: 500000
+    anthropic/claude-opus-5-6: 500000
+    moonshot/kimi-k3.1-pro: 500000
   idleEnabled: true
   idleMethodOrder:
     - shake
 defaultThinkingLevel: high
+modelPreset: default
 modelPresets:
-  claude:
-    modelRoles:
-      designer: anthropic/claude-opus-5-5:auto
-      writer: anthropic/claude-opus-5-5:medium
-      plan: "@slow"
-      commit: "@smol"
-      vision: anthropic/claude-haiku-5-5:high
-      advisor: "@slow:medium"
-      reviewer: "@slow"
-      slow: anthropic/claude-opus-5-5:xhigh
-      default: anthropic/claude-opus-5-5
-      task: anthropic/claude-sonnet-5-5:auto
-      smol: anthropic/claude-sonnet-5-5:medium
-      tiny: local/lfm2.5-230m
-  gpt:
-    modelRoles:
-      designer: openai-codex/gpt-6-astra:auto
-      writer: openai-codex/gpt-6.1-terra:high
-      plan: "@slow"
-      commit: "@smol"
-      vision: openai-codex/gpt-6-luna:max
-      advisor: "@slow:medium"
-      reviewer: "@slow"
-      slow: openai-codex/gpt-6-astra:xhigh
-      default: openai-codex/gpt-6-astra
-      task: openai-codex/gpt-6.1-sol:auto
-      smol: openai-codex/gpt-6-luna:xhigh
-      tiny: local/lfm2.5-230m
-  combo:
+  default:
     modelRoles:
       designer: anthropic/claude-opus-5-6:xhigh
       writer: google/gemini-4-neon:high
@@ -143,6 +117,22 @@ modelPresets:
       tiny: local/lfm2.5-230m
       web: web/exa
       advisor: "@slow:medium"
+    defaultThinkingLevel: high
+  re:
+    modelRoles:
+      designer: null
+      writer: null
+      plan: moonshot/kimi-k3.1-pro:high
+      commit: "@smol"
+      vision: moonshot/kimi-k3.1-pro:high
+      slow: moonshot/kimi-k3.1-pro:max
+      reviewer: "@slow"
+      default: deepseek/deepseek-flash:max
+      task: deepseek/deepseek-flash:max
+      smol: deepseek/deepseek-flash:high
+      tiny: local/lfm2.5-230m
+      web: web/exa
+      advisor: "@slow:high"
     defaultThinkingLevel: high
 theme:
   dark: dark-copper

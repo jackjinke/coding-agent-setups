@@ -322,6 +322,70 @@ EOF
   fi
 }
 
+omp_local_config_keys=(modelRoles modelPreset)
+
+omp_config_cli() {
+  local agent_dir="$1"
+  shift
+  env -u OMP_PROFILE -u PI_PROFILE PI_CODING_AGENT_DIR="$agent_dir" omp config "$@"
+}
+
+read_omp_config_key_json() {
+  local key="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json, sys
+data = json.load(sys.stdin)
+entry = data.get(sys.argv[1])
+if not isinstance(entry, dict) or entry.get("value") is None:
+  sys.exit(3)
+print(json.dumps(entry["value"]))' "$key"
+  elif command -v node >/dev/null 2>&1; then
+    node -e 'const data = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const entry = data[process.argv[1]];
+if (!entry || entry.value === null || entry.value === undefined) process.exit(3);
+console.log(JSON.stringify(entry.value));' "$key"
+  else
+    return 2
+  fi
+}
+
+sync_omp_config() (
+  local src="$1"
+  local dst="$2"
+  local dst_dir stage src_stage local_stage local_json key val rc tmp_dst=""
+
+  stage="$(mktemp -d "${TMPDIR:-/tmp}/coding-agent-setups-omp.XXXXXX")"
+  trap 'rm -rf "$stage" ${tmp_dst:+"$tmp_dst"}' EXIT
+  src_stage="$stage/src"
+  local_stage="$stage/local"
+  mkdir -p "$src_stage" "$local_stage"
+  cp "$src" "$src_stage/config.yml"
+  chmod u+w "$src_stage/config.yml"
+  cp "$dst" "$local_stage/config.yml"
+
+  local_json="$(omp_config_cli "$local_stage" list --scope global --json)"
+  for key in "${omp_local_config_keys[@]}"; do
+    rc=0
+    val="$(printf '%s' "$local_json" | read_omp_config_key_json "$key")" || rc=$?
+    if [[ "$rc" == "0" ]]; then
+      omp_config_cli "$src_stage" set "$key" "$val" >/dev/null
+    elif [[ "$rc" == "3" ]]; then
+      omp_config_cli "$src_stage" reset "$key" >/dev/null
+    else
+      echo "Need python3 or node to preserve local OMP config keys." >&2
+      return 1
+    fi
+  done
+
+  dst_dir="$(dirname "$dst")"
+  mkdir -p "$dst_dir"
+  tmp_dst="$(mktemp "$dst_dir/.config.yml.XXXXXX")"
+  cp -p "$dst" "$tmp_dst"
+  chmod u+w "$tmp_dst"
+  cat "$src_stage/config.yml" > "$tmp_dst"
+  mv -f "$tmp_dst" "$dst"
+)
+
 copy_path() {
   local src_root="$1"
   local dst_root="$2"
@@ -339,6 +403,11 @@ copy_path() {
     if [[ "$delete_stale" == "1" && ( -e "$dst" || -L "$dst" ) ]]; then
       rm -rf "$dst"
     fi
+    return 0
+  fi
+
+  if [[ "$mode" == "sync" && "$rel" == ".omp/agent/config.yml" && ! -d "$src" && -f "$dst" ]] && command -v omp >/dev/null 2>&1; then
+    sync_omp_config "$src" "$dst"
     return 0
   fi
 

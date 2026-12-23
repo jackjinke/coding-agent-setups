@@ -59,6 +59,10 @@ Set `CLIPROXYAPI_API_KEY` in `~/.omp/agent/.env` and, for gateways other than
 `http://127.0.0.1:8317`, set `CLIPROXYAPI_BASE_URL` to the gateway root.
 Restart OMP after setup. Avoid overlapping provider entries in `models.yml`.
 Sync and publish leave `.env`, `models.yml` and `cliproxyapi.yml` local to the machine.
+When `omp` is on `PATH` and `~/.omp/agent/config.yml` already exists, `sync`
+preserves its local `modelRoles` and `modelPreset` while updating `modelPresets`
+and all other settings from the repo. Fresh machines and `publish` copy
+`config.yml` as-is.
 
 Generic / shared installs reusable skills into `~/.agents/skills`; compatible
 harnesses discover them there. If the Impeccable installer fails, sync warns and

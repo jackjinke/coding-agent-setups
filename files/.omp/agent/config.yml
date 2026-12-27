@@ -87,7 +87,7 @@ compaction:
     - shake
   thresholdTokens: 500000
 defaultThinkingLevel: high
-modelPreset: re
+modelPreset: default
 modelPresets:
   default:
     modelRoles:

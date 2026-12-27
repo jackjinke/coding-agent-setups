@@ -1,10 +1,11 @@
 - Keep modules cohesive, boundaries explicit, and names domain-oriented.
 - Limit new or substantially expanded handwritten source files to 1,000 lines by splitting cohesively (excluding generated files, lockfiles, and fixtures); small fixes to existing files do not require splitting.
 - Comments explain non-obvious reasons, not mechanics or discarded designs.
+- Documentation captures stable, high-level context not explicit in code, including architecture, abstractions, invariants, and rationale. Treat code, version control, and live state as the source of truth rather than duplicating them.
 - Validate at trust boundaries; do not repeat validated checks. Surface unexpected failures.
 - Prefer stdlib and existing dependencies.
 - Implementation requests authorize in-scope codebase edits; reviews, audits, and plans do not.
-- Test observable behavior against independently derived expectations; no tautologies or change detectors. Assertions must survive behavior-preserving refactors.
+- Test observable behavior against independently derived expectations so assertions survive behavior-preserving refactors.
 - Bug fixes get a regression test only for a genuine gap in behavior coverage; prefer improving existing tests to adding new ones.
-- Strongly prefer E2E-only testing, especially for complex features. Each run leaves a verifiable artifact in a temporary directory containing inputs, rerun command, and results.
+- Prefer E2E testing for features and cross-component workflows; each E2E run leaves a verifiable artifact in a temporary directory containing inputs, rerun command, and results.
 - Strongly avoid writing unit tests after implementation. When isolated unit tests are necessary, enumerate failure modes before writing tests or code.

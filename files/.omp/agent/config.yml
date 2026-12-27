@@ -130,16 +130,6 @@ prewalk:
   into: "@task"
 update:
   auto: true
-enabledModels:
-  - "anthropic/*"
-  - "openai-codex/*"
-  - "google/*"
-  - "deepseek/*"
-  - "moonshot/*"
-  - "zai/*"
-  - "xai/*"
-  - "mistral/*"
-  - "cliproxyapi/*"
 title:
   refreshAfterPrompts: 10
 extendedContext: true

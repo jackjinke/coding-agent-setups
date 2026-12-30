@@ -29,8 +29,6 @@ disabledProviders:
   - ollama
 secrets:
   enabled: on
-collab:
-  relayUrl: ""
 share:
   serverUrl: ""
 symbolPreset: nerd
@@ -128,7 +126,6 @@ theme:
   light: light-one
 display:
   cacheMissMarker: true
-  collapseCompacted: false
 prewalk:
   into: "@task"
 update:
